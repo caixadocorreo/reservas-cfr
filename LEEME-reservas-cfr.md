@@ -1,6 +1,6 @@
 # Sistema de reserva de espazos · CFR de Vigo — Guía de uso
 
-*Última actualización: 09/12/2026 (calefacción automática no Google Calendar; ANPA do venres coma outros días)*
+*Última actualización: 10/12/2026 (calefacción automática no Google Calendar; ANPA do venres coma outros días; axuda da app ampliada)*
 
 Aplicación web para que o persoal asesor solicite reservas de aulas e recursos do centro, con calendario de ocupación en tempo real, exportación para a cartelería TV e descarga en PDF. Publicada en GitHub Pages e conectada a un Google Sheet como base de datos.
 
@@ -147,9 +147,16 @@ Alternativa automática ao `.ics` (que **se conserva**): o Apps Script crea, act
 
 **Axustes** (constantes ao comezo da sección do script)
 - `CONVIDADAS_CALEFACCION`: correos que se engaden coma convidadas a cada evento (baleiro = ningunha).
-- `ENVIAR_CONVITES`: `false` por defecto. Con `true`, Google envía un correo de convite por evento e convidada ao **crear** o evento. Nas contas persoais Google limita os correos diarios dos scripts (arredor de 100 destinatarios ao día segundo a documentación de Apps Script, que convén revisar), así que a primeira carga pode chegar ao límite. Proba primeiro con poucas convidadas.
+- `ENVIAR_CONVITES`: só ten efecto se hai convidadas; **non comparte o calendario** (para iso, Compartir nos axustes do calendario en Google Calendar). A pestana ⚙️ Axustes da app só afecta ao `.ics`. `false` por defecto. Con `true`, Google envía un correo de convite por evento e convidada ao **crear** o evento. Nas contas persoais Google limita os correos diarios dos scripts (arredor de 100 destinatarios ao día segundo a documentación de Apps Script, que convén revisar), así que a primeira carga pode chegar ao límite. Proba primeiro con poucas convidadas.
 - `DIAS_HORIZONTE` (28) e `AVISO_MINUTOS` (0).
 - Para parar a automatización: executa `desinstalarCalefaccionAutomatica` (non borra o calendario).
+
+**Cambiar de conta de Google**
+1. Coa conta antiga, executa `desinstalarCalefaccionAutomatica` (quita os activadores e non borra o calendario).
+2. Se se pasa a propiedade da folla á conta nova, o Apps Script vai con ela (comproba na axuda de Google Drive que a transferencia está permitida entre esas contas). Se se fai unha copia da folla, cambian o `ID_FOLLA`, a URL da implementación web (en `index.html`) e as ligazóns CSV publicadas (seccións 6 e 7).
+3. Coa conta nova, repite os pasos 3, 4 e 5 da primeira instalación, coa implementación en «Executar como» a conta nova.
+4. O calendario antigo segue na conta antiga. Se o script non pode acceder a el, debería crear un novo na conta nova, pero **non se probou**: comproba que non queden dous calendarios.
+5. A conta que instala os activadores e a de «Executar como» da implementación web deben ser a mesma; se non, o script podería crear un segundo calendario baleiro.
 
 **Que non está verificado** (só se probou con simulacións, non en Google real; comproba na primeira semana)
 - Que o aviso con 0 minutos de antelación se acepte (se non, o script usa 1 minuto).

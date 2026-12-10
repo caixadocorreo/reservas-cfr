@@ -1536,9 +1536,57 @@
           <p>Ademais, <strong>todos os xoves ás 10:00</strong> hai un evento propio <strong>"📋 Exportar semana para Sesións"</strong> que lembra exportar a semana seguinte (luns a sábado). Indica cantas reservas Aprobadas de formación hai nesa semana no momento de xerar o ficheiro, ou avisa de que non hai ningunha.</p>
           <p>Cada liña da descrición é <strong>unha reserva</strong>: aulas separadas por coma, horario, iniciais da persoa asesora e código da actividade (ou o tipo de actividade se non ten código). Por exemplo: <span class="axuda-tag">• Aula 1, Aula 2 (16:30–19:30) · AMG · V2601001</span>. As listas de apagar mostran tamén a actividade que usou esa aula ese día. O ANPA só aparece como "ANPA".</p>
           <p><strong>ANPA</strong>: as datas nas que o alumnado do centro de primaria usa o espazo ANPA (só para acender e apagar a calefacción) lense da folla <span class="axuda-tag">ANPA</span> do Google Sheet, con columnas <em>Desde, Ata, Días, Excepcións</em> (días: Lun, Mar, Mér, Xov, Ven). Contan coma un espazo máis nos avisos, sen horario. Se o venres só ten ANPA (sen actividade do CFR), non hai aviso conxunto do xoves ás 10:00: o ANPA acéndese o xoves ás 20:00 e apágase o venres ás 20:00; se hai actividade do CFR o venres ou o sábado, o ANPA entra na lista do aviso do xoves. Se a folla ten erros, a exportación avisa e non xera ficheiro.</p>
-          <p><strong>Calendario automático</strong>: ademais do <span class="axuda-tag">.ics</span>, o Apps Script pode manter sozinho un calendario de Google chamado «Calefacción CFR» (cada noite e uns minutos despois de cambiar unha reserva). Os cambios e cancelacións aplícanse sós. Instalación e axustes: ver o LEEME, sección «Calefacción automática no Google Calendar».</p>
+          <p><strong>Calendario automático</strong>: hai unha alternativa que non require importar ficheiros; ver a sección «🗓️ Calendario automático (Google Calendar)» desta axuda.</p>
           <p>Cada recordatorio dura 30 minutos e avisa ao comezo. Por defecto cóbrense as <strong>próximas 2 semanas</strong>; pódese elixir outro período.</p>
           <div class="axuda-nota">Ao volver importar o ficheiro actualízanse os eventos do mesmo día sen duplicalos. Pero se unha reserva se cancela ou se rexeita, o evento <strong>non se elimina</strong> do calendario: hai que borralo a man. Convén volver exportar despois de aprobar reservas novas.</div>
+        </div>
+      </div>
+      <div class="axuda-seccion axuda-no-consulta">
+        <div class="axuda-seccion-cab" onclick="toggleAxuda(this)">🗓️ Calendario automático (Google Calendar) <span class="icona-toggle">▾</span></div>
+        <div class="axuda-seccion-corpo">
+          <p>O <strong>Apps Script</strong> pode manter sozinho un calendario de Google chamado <strong>«Calefacción CFR»</strong> cos mesmos recordatorios do <span class="axuda-tag">.ics</span> (acender, apagar, aviso do xoves con alarma, Sesións e ANPA), para os <strong>próximos 28 días</strong>. O <span class="axuda-tag">.ics</span> da pestana Informes segue funcionando.</p>
+
+          <p><strong>Como funciona</strong></p>
+          <ul>
+            <li>Actualízase <strong>cada noite</strong> (arredor das 22:00) e <strong>uns minutos despois de cambiar a folla Reservas</strong> (por exemplo, ao poñer unha reserva en Aprobada) ou de substituír unha reserva. Non é instantáneo: Google non garante a hora exacta dos activadores.</li>
+            <li>Se unha reserva se cancela, rexeita ou cambia, o evento <strong>bórrase ou actualízase</strong> (co <span class="axuda-tag">.ics</span> había que facelo a man).</li>
+            <li>Cada evento remata cunha liña <span class="axuda-tag">[ref: …]</span>: é como o script o recoñece. <strong>Non a borres.</strong> Os eventos sen esa liña (os teus) non se tocan, e os que xa comezaron ou pasaron tampouco.</li>
+            <li>Non edites a man os eventos do script: os cambios sobrescríbense na seguinte actualización. Tampouco os borres a man: o script volve crealos.</li>
+            <li>Cada evento dura 30 minutos e ten aviso emerxente e por correo á hora do evento.</li>
+            <li>Os cambios na folla <span class="axuda-tag">ANPA</span> recóllense na seguinte actualización. Se a folla ANPA ten un erro, <strong>non se toca o calendario</strong> e o erro queda na folla <strong>Erros</strong> do Sheet.</li>
+            <li>O ANPA do venres: se ese venres non hai actividade do CFR, acéndese o xoves ás 20:00 e apágase o venres ás 20:00, sen aviso do xoves ás 10:00. Se hai actividade do CFR o venres ou o sábado, o ANPA entra na lista do aviso do xoves.</li>
+          </ul>
+
+          <p><strong>Instalación</strong> (unha soa vez, na conta de Google onde queres o calendario)</p>
+          <ol>
+            <li>No Google Sheet: <strong>Extensións → Apps Script</strong>. Substitúe o código polo do ficheiro <span class="axuda-tag">AppsScript-reservas-cfr.gs</span> (o <span class="axuda-tag">ID_FOLLA</span> debe ser o da túa folla) e garda.</li>
+            <li>En <strong>Configuración do proxecto</strong>: fuso horario <strong>Europe/Madrid</strong> e tempo de execución <strong>V8</strong>.</li>
+            <li>Na lista de funcións da barra do editor escolle <span class="axuda-tag">simularCalefaccion</span> e preme <strong>Executar</strong>. Autoriza os permisos (se Google avisa de aplicación non verificada: <strong>Avanzado → Ir a…</strong>, é o teu propio script). No <strong>Rexistro de execución</strong> comproba os recordatorios. Esta función non crea nada en Calendar.</li>
+            <li>Executa <span class="axuda-tag">instalarCalefaccionAutomatica</span>: crea o calendario, instala os activadores e fai a primeira sincronización.</li>
+            <li><strong>Implementar → Xestionar implementacións → lapis → Nova versión → Implementar</strong> (non crees unha implementación nova: mudaría a URL da app). A conta de «Executar como» debe ser a mesma que instalou os activadores.</li>
+            <li>Sube o novo <span class="axuda-tag">index.html</span> a GitHub e fai Ctrl+F5.</li>
+            <li>Deixa de importar o <span class="axuda-tag">.ics</span> no calendario antigo e borra os eventos de calefacción xa importados, para non recibir cada aviso dúas veces.</li>
+            <li>Comproba que no calendario «Calefacción CFR» aparecen os eventos, e que ao poñer unha reserva en Aprobada aparece o evento nuns minutos.</li>
+          </ol>
+
+          <p><strong>Axustes do script</strong> (constantes ao comezo da sección «Calefacción → Google Calendar» do Apps Script)</p>
+          <ul>
+            <li><span class="axuda-tag">CONVIDADAS_CALEFACCION</span>: lista de correos que se engaden como convidadas a cada evento. Baleira por defecto.</li>
+            <li><span class="axuda-tag">ENVIAR_CONVITES</span>: só ten efecto se hai convidadas. Con <span class="axuda-tag">false</span> engádense aos eventos sen correo; con <span class="axuda-tag">true</span>, Google envía un correo de convite por evento e convidada ao crealo (a primeira carga pode ser de moitos correos e chegar ao límite diario de Google en contas persoais; convén revisalo na documentación de Apps Script). Non comparte o calendario: para iso, usa Compartir nos axustes do calendario en Google Calendar.</li>
+            <li><span class="axuda-tag">DIAS_HORIZONTE</span> (28) e <span class="axuda-tag">AVISO_MINUTOS</span> (0, á hora do evento).</li>
+            <li>A pestana <strong>⚙️ Axustes</strong> da app <strong>só afecta ao <span class="axuda-tag">.ics</span></strong>: o script non lé eses correos.</li>
+            <li>Para parar a automatización: executa <span class="axuda-tag">desinstalarCalefaccionAutomatica</span> (non borra o calendario).</li>
+          </ul>
+
+          <p><strong>Cambiar de conta de Google</strong></p>
+          <ol>
+            <li>Coa conta antiga, executa <span class="axuda-tag">desinstalarCalefaccionAutomatica</span>.</li>
+            <li>Se pasa a propiedade da folla á conta nova, o Apps Script vai con ela (comproba na axuda de Google Drive que a transferencia está permitida entre esas contas). Se fas unha copia da folla, cambian o <span class="axuda-tag">ID_FOLLA</span>, a URL da implementación e as ligazóns CSV publicadas (ver LEEME, seccións 6 e 7).</li>
+            <li>Coa conta nova, repite os pasos 3, 4 e 5 da instalación, con «Executar como» a conta nova.</li>
+            <li>O calendario antigo segue na conta antiga. Se o script non pode acceder a el, debería crear un novo na conta nova, pero non se probou: comproba que non queden dous.</li>
+          </ol>
+
+          <div class="axuda-nota"><strong>Non verificado en Google real</strong> (só probado con simulacións): que se acepte o aviso con 0 minutos (se non, o script usa 1), que as convidadas e <span class="axuda-tag">ENVIAR_CONVITES</span> se comporten como se espera, e que os activadores de cambio na folla se executen ao editar a man (non se executan se escribe o propio script). Comproba na primeira semana. O calendario non se sincroniza só co Nextcloud corporativo: existe en Google Calendar.</div>
         </div>
       </div>
       <div class="axuda-seccion">
