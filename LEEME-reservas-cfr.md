@@ -1,6 +1,6 @@
 # Sistema de reserva de espazos · CFR de Vigo — Guía de uso
 
-*Última actualización: 25/10/2026 (ligazón da folla ANPA fixada no código)*
+*Última actualización: 09/12/2026 (calefacción automática no Google Calendar; ANPA do venres coma outros días)*
 
 Aplicación web para que o persoal asesor solicite reservas de aulas e recursos do centro, con calendario de ocupación en tempo real, exportación para a cartelería TV e descarga en PDF. Publicada en GitHub Pages e conectada a un Google Sheet como base de datos.
 
@@ -121,6 +121,41 @@ Na parte inferior da pestana Informes, o cadro **"🔥 Recordatorios de calefacc
 - Se hai convidadas, cada evento do `.ics` leva `ATTENDEE`; se hai tamén organizadora, o ficheiro vai como `METHOD:REQUEST` (convite) e, se non, como `PUBLISH`.
 - **Non está garantido** que Nextcloud ou Google envíen o correo ao importar; depende do cliente. Hai que verificalo cunha proba. Se non chega, unha alternativa é enviar o `.ics` por correo desde o Apps Script.
 - Os axustes gárdanse **só no navegador** (`localStorage`): non se comparten entre equipos e perdense se se limpan os datos do navegador.
+
+### Calefacción automática no Google Calendar
+Alternativa automática ao `.ics` (que **se conserva**): o Apps Script crea, actualiza e **borra** sozinho os recordatorios nun calendario de Google chamado **"Calefacción CFR"**. Usa a mesma lóxica que o `.ics` (acender, apagar, aviso do xoves con alarma, Sesións, ANPA), cun horizonte de **28 días** por diante.
+
+**Cando se actualiza**
+- **Cada noite**, arredor das 22:00.
+- **Uns minutos despois de cambiar a folla `Reservas`** (por exemplo, ao poñer unha reserva en `Aprobada`) e despois de substituír unha reserva desde a app. Varios cambios seguidos axúntanse nunha soa actualización. Google non garante a hora exacta dos activadores, así que non é instantáneo.
+- Os cambios na folla `ANPA` recóllense na seguinte actualización. Para forzalo, executa `sincronizarCalefaccion` no editor.
+
+**Como se comporta**
+- Se unha reserva se cancela, rexeita ou cambia, o evento **bórrase ou actualízase** (co `.ics` había que facelo a man).
+- Cada evento leva ao final da descrición unha liña `[ref: …]`: é como o script o recoñece. **Non a borres.** Os eventos sen esa liña (os teus) non se tocan.
+- Os eventos que xa comezaron ou pasaron non se tocan. Non edites a man os eventos do script: os cambios sobrescríbense na seguinte actualización.
+- Cada evento dura 30 minutos e ten aviso emerxente e por correo á hora do evento (`AVISO_MINUTOS`).
+- Se a folla `ANPA` ten un erro, **non se toca o calendario** e o erro queda na folla `Erros`.
+
+**Primeira instalación** (unha soa vez)
+1. No Google Sheet: **Extensións → Apps Script**. Substitúe o código polo do ficheiro `AppsScript-reservas-cfr.gs`. Se o `ID_FOLLA` non coincide co teu, déixao co teu valor.
+2. En **Configuración do proxecto**, comproba que o fuso horario é **Europe/Madrid** e que o tempo de execución é **V8**.
+3. Executa a función `simularCalefaccion`. Google pedirá autorización (se avisa de "aplicación non verificada": **Avanzado → Ir a…**, é o teu propio script). Abre o **Rexistro de execución** e comproba que os recordatorios son os esperados. Esta función **non toca** o calendario.
+4. Executa `instalarCalefaccionAutomatica`. Crea o calendario "Calefacción CFR", instala os activadores e fai a primeira sincronización.
+5. **Implementar → Xestionar implementacións → (lapis) → Nova versión → Implementar** (o código de `doPost` cambiou).
+6. Comproba en Google Calendar o calendario novo. Para evitar avisos duplicados, **deixa de importar o `.ics`** no calendario antigo e borra os eventos de calefacción que xa importaras.
+
+**Axustes** (constantes ao comezo da sección do script)
+- `CONVIDADAS_CALEFACCION`: correos que se engaden coma convidadas a cada evento (baleiro = ningunha).
+- `ENVIAR_CONVITES`: `false` por defecto. Con `true`, Google envía un correo de convite por evento e convidada ao **crear** o evento. Nas contas persoais Google limita os correos diarios dos scripts (arredor de 100 destinatarios ao día segundo a documentación de Apps Script, que convén revisar), así que a primeira carga pode chegar ao límite. Proba primeiro con poucas convidadas.
+- `DIAS_HORIZONTE` (28) e `AVISO_MINUTOS` (0).
+- Para parar a automatización: executa `desinstalarCalefaccionAutomatica` (non borra o calendario).
+
+**Que non está verificado** (só se probou con simulacións, non en Google real; comproba na primeira semana)
+- Que o aviso con 0 minutos de antelación se acepte (se non, o script usa 1 minuto).
+- Que `sendInvites` e as convidadas se comporten como se espera.
+- Que os activadores de cambio na folla se executen cando se edita a man (non se executan cando é o propio script quen escribe).
+- O calendario non se sincroniza só co Nextcloud corporativo: existe en Google Calendar.
 
 ### Planning de limpeza (pestana "🧹 Limpeza")
 Calcúlase no navegador a partir das reservas `Aprobada`, sen "Espazo externo". Pódese ver **un día** ou **unha semana** (luns a venres), cos botóns Hoxe, Anterior e Seguinte, e imprimir en PDF (A4). Tamén está no modo consulta.
@@ -352,7 +387,7 @@ Serve **só** para os recordatorios de calefacción do `.ics`. O ANPA é un espa
 - Unha data solta é unha fila con `Desde` igual a `Ata`; nese caso a columna `Días` pode quedar baleira.
 - Exemplo: `2026-11-02 | 2026-12-18 | Mar, Xov | 2026-12-08`.
 - **Recoméndase formatear as columnas A, B e D como texto simple** (Formato → Número → Texto simple) para que Google non cambie o formato das datas. Tamén se aceptan datas DD/MM/AAAA.
-- No `.ics`, o ANPA conta coma un espazo máis (sen horario) e aplícanse as mesmas regras de acender o día anterior e apagar se ao día seguinte non hai actividade. Se está marcado un venres, vai no aviso conxunto do xoves.
+- No `.ics`, o ANPA conta coma un espazo máis (sen horario) e aplícanse as mesmas regras de acender o día anterior e apagar se ao día seguinte non hai actividade. Se o venres só ten ANPA (sen actividade do CFR), **non hai aviso conxunto do xoves ás 10:00**: o ANPA acéndese o xoves ás 20:00 e apágase o venres ás 20:00. Se o venres ou o sábado hai actividade do CFR, o ANPA entra na lista do aviso do xoves (con alarma).
 - Nas datas, o formato recomendado é AAAA-MM-DD, pero tamén se acepta DD/MM/AAAA (ano de catro díxitos). Varias excepcións na columna D sepáranse con coma, punto e coma ou espazo.
 - Ao exportar, a app le a folla nese momento. Se hai erros (data mal escrita, día non válido…), **avisa co número de fila e o texto que non entendeu, e non xera ficheiro**, para non dar un calendario incompleto. Google pode tardar uns minutos en publicar os cambios.
 

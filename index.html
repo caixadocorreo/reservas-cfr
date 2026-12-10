@@ -1535,7 +1535,8 @@
           <p>Os eventos das 20:00 inclúen tamén, se procede, os espazos que hai que <strong>apagar ese mesmo día</strong>: os usados ese día que ao día seguinte non teñen actividade (compárase por espazo, co calendario completo). Un sábado apágase sempre; un venres, o que non se use o sábado; un xoves, o que non se use o venres. Se hai que acender e apagar o mesmo día, é un só evento con dúas listas. Se non hai nada que facer, non hai evento.</p>
           <p>Ademais, <strong>todos os xoves ás 10:00</strong> hai un evento propio <strong>"📋 Exportar semana para Sesións"</strong> que lembra exportar a semana seguinte (luns a sábado). Indica cantas reservas Aprobadas de formación hai nesa semana no momento de xerar o ficheiro, ou avisa de que non hai ningunha.</p>
           <p>Cada liña da descrición é <strong>unha reserva</strong>: aulas separadas por coma, horario, iniciais da persoa asesora e código da actividade (ou o tipo de actividade se non ten código). Por exemplo: <span class="axuda-tag">• Aula 1, Aula 2 (16:30–19:30) · AMG · V2601001</span>. As listas de apagar mostran tamén a actividade que usou esa aula ese día. O ANPA só aparece como "ANPA".</p>
-          <p><strong>ANPA</strong>: as datas nas que o alumnado do centro de primaria usa o espazo ANPA (só para acender e apagar a calefacción) lense da folla <span class="axuda-tag">ANPA</span> do Google Sheet, con columnas <em>Desde, Ata, Días, Excepcións</em> (días: Lun, Mar, Mér, Xov, Ven). Contan coma un espazo máis nos avisos, sen horario. Se a folla ten erros, a exportación avisa e non xera ficheiro.</p>
+          <p><strong>ANPA</strong>: as datas nas que o alumnado do centro de primaria usa o espazo ANPA (só para acender e apagar a calefacción) lense da folla <span class="axuda-tag">ANPA</span> do Google Sheet, con columnas <em>Desde, Ata, Días, Excepcións</em> (días: Lun, Mar, Mér, Xov, Ven). Contan coma un espazo máis nos avisos, sen horario. Se o venres só ten ANPA (sen actividade do CFR), non hai aviso conxunto do xoves ás 10:00: o ANPA acéndese o xoves ás 20:00 e apágase o venres ás 20:00; se hai actividade do CFR o venres ou o sábado, o ANPA entra na lista do aviso do xoves. Se a folla ten erros, a exportación avisa e non xera ficheiro.</p>
+          <p><strong>Calendario automático</strong>: ademais do <span class="axuda-tag">.ics</span>, o Apps Script pode manter sozinho un calendario de Google chamado «Calefacción CFR» (cada noite e uns minutos despois de cambiar unha reserva). Os cambios e cancelacións aplícanse sós. Instalación e axustes: ver o LEEME, sección «Calefacción automática no Google Calendar».</p>
           <p>Cada recordatorio dura 30 minutos e avisa ao comezo. Por defecto cóbrense as <strong>próximas 2 semanas</strong>; pódese elixir outro período.</p>
           <div class="axuda-nota">Ao volver importar o ficheiro actualízanse os eventos do mesmo día sen duplicalos. Pero se unha reserva se cancela ou se rexeita, o evento <strong>non se elimina</strong> do calendario: hai que borralo a man. Convén volver exportar despois de aprobar reservas novas.</div>
         </div>
@@ -3394,6 +3395,7 @@ function calcularEntradasCalefaccion(desde, ata, datasAnpa) {
   });
   const ordenar = (a,b) => a.localeCompare(b,'gl',{numeric:true});
   const espazosDe = (data) => Object.keys(porDia[data] || {}).sort(ordenar);
+  const espazosDeCFR = (data) => espazosDe(data).filter(e => e !== 'ANPA'); // sen o ANPA
   // Unha liña por reserva: aulas separadas por coma · iniciais · código (ou tipo de actividade)
   const lista = (data, nomes) => {
     const sel = nomes ? new Set(nomes) : null;
@@ -3418,6 +3420,8 @@ function calcularEntradasCalefaccion(desde, ata, datasAnpa) {
     // Acender para mañá: só luns a xoves (venres e sábado van no aviso do xoves ás 10:00)
     let acender = [];
     if (dowE >= 0 && dowE <= 3 && enRango(seguinte)) acender = espazosDe(seguinte);
+    // Xoves: se o venres só ten ANPA (sen actividade do CFR), non hai aviso conxunto das 10:00: acéndese ás 20:00
+    if (dowE === 4 && enRango(seguinte) && espazosDe(seguinte).length && !espazosDeCFR(seguinte).length) acender = espazosDe(seguinte);
     // Apagar hoxe: espazos usados hoxe que mañá non teñen actividade (domingo nunca ten)
     let apagar = [];
     if (dowE >= 1 && dowE <= 6 && enRango(E)) {
@@ -3441,7 +3445,7 @@ function calcularEntradasCalefaccion(desde, ata, datasAnpa) {
   const xoves = {};
   for (let D = desde; D <= ata; D = icsSumarDias(D, 1)) {
     const dow = dowDe(D);
-    if ((dow !== 5 && dow !== 6) || !espazosDe(D).length) continue;
+    if ((dow !== 5 && dow !== 6) || !espazosDeCFR(D).length) continue;
     const T = icsSumarDias(D, dow === 5 ? -1 : -2);
     xoves[T] = xoves[T] || { dias: [], bloques: {} };
     xoves[T].dias.push(D);
