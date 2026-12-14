@@ -1,6 +1,6 @@
 # Sistema de reserva de espazos · CFR de Vigo — Guía de uso
 
-*Última actualización: 10/12/2026 (calefacción automática no Google Calendar; ANPA do venres coma outros días; axuda da app ampliada)*
+*Última actualización: 14/12/2026 (nova identidade visual segundo a Xunta de Galicia; calefacción automática no Google Calendar; axuda da app ampliada)*
 
 Aplicación web para que o persoal asesor solicite reservas de aulas e recursos do centro, con calendario de ocupación en tempo real, exportación para a cartelería TV e descarga en PDF. Publicada en GitHub Pages e conectada a un Google Sheet como base de datos.
 
@@ -438,7 +438,18 @@ Créase automaticamente pola primeira vez que un envío falla. Non hai que crear
 
 ## 8. Cabeceira
 
-A cabeceira da aplicación ten o mesmo estilo que a cartelería TV e o carrusel: logo CFR á esquerda, título centrado con as iniciais da persoa conectada, e logo Xacobeo 2027 á dereita. Os logos están embutidos en base64 no código.
+A cabeceira ten fondo azul `#007bc4`, o escudo da Xunta de Galicia á esquerda, o título «Reserva de espazos · CFR de Vigo» en negrita branca e, debaixo, a persoa conectada (ou «Modo consulta · só reservas aprobadas»). O logo Xacobeo 2027 queda á dereita. Escudo e logo están embutidos en base64 (PNG) no código.
+
+### Identidade visual (14/12/2026)
+
+- **Só cambia o aspecto**: cores, tipografía, cabeceira, menús, botóns, táboas e iconas. A lóxica, os datos e as claves de almacenamento non cambiaron.
+- **Cores**: azul `#007bc4`, azul escuro `#002b4a`, branco e as tramas `#80bde2`, `#bfdef0` e `#e6f2f9`; texto `#4d4d4d`. Os estados (erro, aviso, éxito) levan sempre icona e texto.
+- **Tipografía**: `Xunta Sans`. Non está embutida: cómpre que estea instalada no dispositivo co nome exacto «Xunta Sans»; se non, úsase unha fonte de reserva (Segoe UI/Arial).
+- **Escudo**: obtido recortando o ficheiro «marca-negativo.png» (versión negativa). Se se dispón da versión positiva oficial, substitúese o PNG da cabeceira (`.header-escudo`).
+- **Tamaños**: variables `--escudo-alto` e `--escudo-marxe` ao comezo do `<style>`.
+- **Iconas**: os emojis substituíronse por iconas SVG dunha cor (sprite `#sprite-iconas-xunta`). Os ficheiros `.ics` seguen levando os seus emojis nos textos dos eventos.
+- **Teclado**: as pestanas, as seccións da axuda e os eventos do calendario pódense usar con Tab, Enter e Espazo.
+- Copia da versión anterior: `index_antes_identidade_xunta.html`.
 
 ---
 
